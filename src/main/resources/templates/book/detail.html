@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="vi">
+<head>
+    <th:block th:replace="~{layout::head}"></th:block>
+    <title>Chi tiết sách - HUTECH Bookstore</title>
+</head>
+<body class="bg-light">
+    <th:block th:replace="~{layout::header}"></th:block>
+    
+    <div class="page-header text-center">
+        <div class="container">
+            <h1 class="display-5 fw-bold mb-2">Thông tin chi tiết</h1>
+            <p class="text-muted lead">Khám phá nội dung cuốn sách thú vị này</p>
+        </div>
+    </div>
+
+    <div class="container pb-5 animate-fade-in">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/books" class="text-decoration-none text-muted">Trang chủ</a></li>
+                <li class="breadcrumb-item active text-primary" aria-current="page" th:text="${book.title}">Tên sách</li>
+            </ol>
+        </nav>
+
+        <div class="glass-card overflow-hidden">
+            <div class="row g-0">
+                <!-- Book Image Section -->
+                <div class="col-md-5 d-flex align-items-center justify-content-center p-5 position-relative bg-light bg-opacity-50">
+                    <div class="ratio ratio-3x4 w-75 rounded-4 shadow-lg overflow-hidden bg-white d-flex align-items-center justify-content-center">
+                        <img th:if="${book.image != null}" th:src="@{/images/books/{image}(image=${book.image})}" 
+                             class="w-100 h-100" style="object-fit: cover;" alt="Book Image">
+                         <div th:unless="${book.image != null}" class="d-flex flex-column align-items-center text-muted">
+                            <i class="bi bi-book display-1 mb-3 opacity-25"></i>
+                            <span class="small fw-semibold">No Image</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Book Details Section -->
+                <div class="col-md-7">
+                    <div class="card-body p-4 p-lg-5 h-100 d-flex flex-column">
+                        <div class="mb-auto">
+                            <div class="d-flex align-items-start justify-content-between mb-3">
+                                <div class="d-flex gap-2">
+                                    <span class="badge bg-info bg-opacity-10 text-info rounded-pill px-3 py-2 fw-semibold border border-info border-opacity-25" 
+                                          th:if="${book.category != null}" th:text="${book.category.name}">
+                                        Category
+                                    </span>
+                                    <span class="badge bg-secondary rounded-pill px-3 py-2 fw-semibold" 
+                                          th:if="${book.category == null}">
+                                        Chưa phân loại
+                                    </span>
+                                    <span class="badge bg-danger rounded-pill px-3 py-2 fw-semibold" th:if="${book.isDeleted}">
+                                        Đã ẩn
+                                    </span>
+                                </div>
+                                <span class="fs-2 fw-bold text-primary">
+                                    [[${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')}]] <span class="fs-6 text-dark opacity-75">VNĐ</span>
+                                </span>
+                            </div>
+
+                            <h1 class="display-6 fw-bold mb-2 text-dark" th:text="${book.title}">Book Title</h1>
+                            <p class="text-muted fs-5 mb-4 d-flex align-items-center">
+                                <i class="bi bi-pen me-2 text-primary opacity-75"></i><span th:text="${book.author}">Author Name</span>
+                            </p>
+
+                            <div class="py-4 border-top border-bottom border-light mb-4">
+                                <h5 class="fw-bold mb-3 text-secondary">Mô tả</h5>
+                                <p class="text-muted mb-0" style="line-height: 1.8;">
+                                    Hiện chưa có mô tả cho cuốn sách này.
+                                </p>
+                                <div class="mt-3 text-muted" th:if="${book.quantity != null}">
+                                    <i class="bi bi-box-seam me-2"></i>Số lượng còn lại: <strong th:text="${book.quantity}"></strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="d-flex gap-3 mt-4">
+                             <form th:action="@{/books/add-to-cart}" method="post" class="flex-grow-1">
+                                <input type="hidden" name="id" th:value="${book.id}">
+                                <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill py-3 shadow-lg btn-hover-scale">
+                                    <i class="bi bi-bag-plus me-2"></i>Thêm vào giỏ hàng
+                                </button>
+                            </form>
+                            
+                            <!-- Admin Actions -->
+                            <th:block sec:authorize="hasAuthority('ADMIN')">
+                                <a th:href="@{/books/edit/{id}(id=${book.id})}" class="btn btn-outline-primary btn-lg px-4 rounded-pill py-3 shadow-sm btn-hover-scale" title="Chỉnh sửa">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <a th:href="@{/books/delete/{id}(id=${book.id})}" 
+                                   class="btn btn-outline-danger btn-lg px-4 rounded-pill py-3 shadow-sm btn-hover-scale"
+                                   onclick="return confirm('Bạn có chắc muốn xóa cuốn sách này?')"
+                                   title="Xóa sách">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </th:block>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Related Books -->
+        <div class="mt-5">
+             <div class="d-flex justify-content-between align-items-center mb-4">
+                 <h3 class="fw-bold m-0 position-relative d-inline-block text-dark">
+                    Cùng thể loại
+                    <span class="position-absolute start-0 bottom-0 w-50 border-bottom border-primary border-3 rounded-pill opacity-75"></span>
+                </h3>
+                 <a href="/books" class="btn btn-outline-primary rounded-pill px-4">Xem tất cả <i class="bi bi-arrow-right ms-2"></i></a>
+             </div>
+             <div class="row g-4">
+                <div class="col-sm-6 col-lg-3" th:each="b : ${relatedBooks}" th:if="${b.id != book.id}">
+                    <div class="glass-card h-100 border-0 shadow-sm transition-hover">
+                        <div class="card-body p-3">
+                            <h6 class="fw-bold mb-1 text-truncate"><a th:href="@{/books/{id}(id=${b.id})}" class="text-decoration-none text-dark stretched-link" th:text="${b.title}">Title</a></h6>
+                            <p class="small text-muted mb-2" th:text="${b.author}">Author</p>
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <span class="text-primary fw-bold" th:text="${#numbers.formatDecimal(b.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
+                                <span class="btn btn-sm btn-light rounded-circle"><i class="bi bi-arrow-right-short text-primary"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+             </div>
+             <div th:if="${#lists.isEmpty(relatedBooks) or (relatedBooks.size() == 1 and relatedBooks[0].id == book.id)}" class="text-center py-5 glass-card">
+                 <p class="text-muted m-0">Chưa có sách cùng thể loại.</p>
+             </div>
+        </div>
+
+    </div>
+
+    <th:block th:replace="~{layout::footer}"></th:block>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="vi">
+<head>
+    <th:block th:replace="~{layout::head}"></th:block>
+    <title>Lịch sử mua hàng - HUTECH Bookstore</title>
+</head>
+<body>
+    <th:block th:replace="~{layout::header}"></th:block>
+
+    <div class="container py-5 animate-fade-in">
+        <h1 class="mb-4 display-6 fw-bold">Lịch sử mua hàng</h1>
+        <div class="glass-card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-modern table-hover mb-0">
+                    <thead class="bg-light bg-opacity-50">
+                        <tr>
+                            <th class="ps-4">Mã đơn</th>
+                            <th>Ngày đặt</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Tổng tiền</th>
+                            <th class="text-end pe-4">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="invoice : ${invoices}">
+                            <td class="ps-4 fw-bold text-primary" th:text="${'#' + invoice.id}">#1</td>
+                            <td>
+                                <div class="d-flex align-items-center text-muted">
+                                    <i class="bi bi-calendar3 me-2"></i>
+                                    <span th:text="${#dates.format(invoice.invoiceDate, 'dd/MM/yyyy HH:mm')}">01/01/2023</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span th:if="${invoice.status != null}"
+                                    th:class="${'badge badge-soft ' + 
+                                    (invoice.status.name() == 'PENDING' ? 'badge-soft-warning' : 
+                                    (invoice.status.name() == 'PROCESSING' ? 'badge-soft-info' : 
+                                    (invoice.status.name() == 'DELIVERING' ? 'badge-soft-primary' : 
+                                    (invoice.status.name() == 'DELIVERED' ? 'badge-soft-success' : 'badge-soft-danger'))))}"
+                                    th:text="${invoice.status.displayValue}">Status</span>
+                                <span th:if="${invoice.status == null}" class="badge badge-soft bg-secondary text-white">Unknown</span>
+                            </td>
+                            <td class="text-end fw-bold text-dark" th:text="${#numbers.formatDecimal(invoice.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">100,000 VNĐ</td>
+                            <td class="text-end pe-4">
+                                <a th:href="@{/invoices/{id}(id=${invoice.id})}" class="btn btn-sm btn-outline-primary rounded-pill px-3 me-2">
+                                    Chi tiết
+                                </a>
+                                <form th:if="${invoice.status.name() == 'PENDING' or invoice.status.name() == 'PROCESSING'}"
+                                      th:action="@{/invoices/cancel/{id}(id=${invoice.id})}" method="post" 
+                                      style="display: inline;"
+                                      onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này không?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                        Hủy
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${invoices.empty}">
+                            <td colspan="5" class="text-center py-5">
+                                <div class="text-muted mb-3">
+                                    <i class="bi bi-bag-x display-4 d-block mb-3 opacity-25"></i>
+                                    Bạn chưa có đơn hàng nào.
+                                </div>
+                                <a href="/books" class="btn btn-primary rounded-pill px-4">Mua sắm ngay</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <th:block th:replace="~{layout::footer}"></th:block>
+</body>
+</html>

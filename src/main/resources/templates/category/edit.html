@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="vi">
+<head>
+    <th:block th:replace="~{layout::head}"></th:block>
+    <title>Chỉnh sửa Thể loại - HUTECH Bookstore</title>
+</head>
+<body class="d-flex flex-column bg-light">
+    <th:block th:replace="~{layout::header}"></th:block>
+
+    <main class="flex-shrink-0 animate-fade-in">
+        <div class="container py-5">
+            <div class="row justify-content-center">
+                <div class="col-md-8 col-lg-6">
+                    <div class="d-flex align-items-center mb-4">
+                        <a href="/categories" class="btn btn-light rounded-circle shadow-sm me-3 btn-hover-scale">
+                            <i class="bi bi-arrow-left"></i>
+                        </a>
+                        <h2 class="fw-bold m-0 text-dark">Chỉnh sửa Thể loại</h2>
+                    </div>
+
+                    <div class="glass-card border-0 shadow-lg rounded-4 overflow-hidden">
+                        <div class="card-body p-5">
+                            <form th:action="@{/categories/edit/{id}(id=${category.id})}" th:object="${category}" method="post">
+                                <input type="hidden" th:field="*{id}">
+                                
+                                <div class="mb-4">
+                                    <label for="name" class="form-label fw-semibold text-muted small text-uppercase">Tên thể loại</label>
+                                    <input type="text" class="form-control form-control-lg border-0 bg-white bg-opacity-50 shadow-sm rounded-3" 
+                                           id="name" th:field="*{name}" required>
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label for="description" class="form-label fw-semibold text-muted small text-uppercase">Mô tả</label>
+                                    <textarea class="form-control form-control-lg border-0 bg-white bg-opacity-50 shadow-sm rounded-3" 
+                                           id="description" th:field="*{description}" rows="4"></textarea>
+                                </div>
+
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold shadow-lg btn-hover-scale">
+                                        <i class="bi bi-check-lg me-2"></i>Cập nhật
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <th:block th:replace="~{layout::footer}"></th:block>
+</body>
+</html>

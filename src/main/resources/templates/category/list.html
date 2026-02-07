@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="vi">
+<head>
+    <th:block th:replace="~{layout::head}"></th:block>
+    <title>Quản lý Thể loại - HUTECH Bookstore</title>
+</head>
+<body class="d-flex flex-column bg-light">
+    <th:block th:replace="~{layout::header}"></th:block>
+
+    <main class="flex-shrink-0">
+        <div class="page-header text-center">
+            <div class="container">
+                <h1 class="display-5 fw-bold mb-2">Quản lý Thể loại</h1>
+                <p class="text-muted lead">Danh sách các thể loại sách</p>
+                <div class="mt-4">
+                    <a href="/categories/add" class="btn btn-primary rounded-pill px-4">
+                        <i class="bi bi-plus-lg me-2"></i>Thêm Thể loại mới
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="container pb-5 animate-fade-in">
+            <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show rounded-4 mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <span th:text="${param.error}">Error message</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div class="glass-card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-modern table-hover align-middle mb-0">
+                        <thead class="bg-light bg-opacity-50 text-secondary small text-uppercase">
+                            <tr>
+                                <th class="px-4 py-3 border-0">ID</th>
+                                <th class="py-3 border-0">Tên Thể loại</th>
+                                <th class="py-3 border-0">Mô tả</th>
+                                <th class="py-3 border-0 text-end pe-4">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${categories.empty}">
+                                <td colspan="4" class="text-center py-5 text-muted">
+                                    <p class="mb-0">Chưa có thể loại nào.</p>
+                                </td>
+                            </tr>
+                            <tr th:each="category : ${categories}">
+                                <td class="px-4 fw-medium text-muted" th:text="${'#' + category.id}">#1</td>
+                                <td class="fw-bold text-primary" th:text="${category.name}">Fiction</td>
+                                <td class="text-muted" th:text="${category.description}">Mô tả...</td>
+                                <td class="text-end pe-4">
+                                    <a th:href="@{/categories/edit/{id}(id=${category.id})}" class="btn btn-sm btn-outline-info rounded-pill me-1 shadow-sm" title="Sửa">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a th:href="@{/categories/delete/{id}(id=${category.id})}" 
+                                       class="btn btn-sm btn-outline-danger rounded-pill shadow-sm"
+                                       onclick="return confirm('Bạn có chắc muốn xóa thể loại này? Lưu ý: Không thể xóa thể loại đang có sách.')"
+                                       title="Xóa">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <th:block th:replace="~{layout::footer}"></th:block>
+</body>
+</html>

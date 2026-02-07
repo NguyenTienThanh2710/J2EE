@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <th:block th:replace="~{layout::head}"></th:block>
+    <title>Chỉnh sửa sách - HUTECH Bookstore</title>
+</head>
+<body class="bg-light">
+    <th:block th:replace="~{layout::header}"></th:block>
+
+    <div class="page-header text-center">
+        <div class="container">
+            <h1 class="display-5 fw-bold mb-2">Chỉnh sửa thông tin</h1>
+            <p class="text-muted lead">Cập nhật nội dung cho cuốn sách #[[${book.id}]]</p>
+        </div>
+    </div>
+    
+    <div class="container pb-5 animate-fade-in">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="glass-card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="card-header bg-white bg-opacity-50 border-0 pt-4 px-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-primary bg-opacity-10 p-3 rounded-3 text-primary shadow-sm">
+                                <i class="bi bi-pencil-square fs-3"></i>
+                            </div>
+                            <h4 class="mb-0 fw-bold text-dark">Thông tin chi tiết</h4>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <form th:action="@{/books/edit}" th:object="${book}" method="post" class="needs-validation" enctype="multipart/form-data">
+                            <input type="hidden" th:field="*{id}">
+                            
+                            <div class="form-floating mb-3">
+                                <input type="text" class="form-control border-0 bg-white bg-opacity-50 shadow-sm rounded-3" id="title" th:field="*{title}" placeholder="Book Title" required autofocus>
+                                <label for="title">Tên sách</label>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                <input type="text" class="form-control border-0 bg-white bg-opacity-50 shadow-sm rounded-3" id="author" th:field="*{author}" placeholder="Author" required>
+                                <label for="author">Tác giả</label>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('author')}" th:errors="*{author}"></div>
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="number" class="form-control border-0 bg-white bg-opacity-50 shadow-sm rounded-3" id="price" th:field="*{price}" placeholder="Price" required>
+                                        <label for="price">Giá bán (VNĐ)</label>
+                                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="number" class="form-control border-0 bg-white bg-opacity-50 shadow-sm rounded-3" id="quantity" th:field="*{quantity}" placeholder="Quantity" required>
+                                        <label for="quantity">Số lượng</label>
+                                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <select class="form-select border-0 bg-white bg-opacity-50 shadow-sm rounded-3" id="category" name="category.id">
+                                            <option value="">-- Chưa phân loại --</option>
+                                            <option th:each="cat : ${categories}" 
+                                                    th:value="${cat.id}" 
+                                                    th:text="${cat.name}"
+                                                    th:selected="${book.category != null && cat.id == book.category.id}"></option>
+                                        </select>
+                                        <label for="category">Thể loại</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check form-switch p-3 border-0 bg-white bg-opacity-50 shadow-sm rounded-3 h-100 d-flex align-items-center ps-5">
+                                        <input class="form-check-input" type="checkbox" id="deleted" th:field="*{deleted}">
+                                        <label class="form-check-label ms-2" for="deleted">Ẩn khỏi danh sách (Chỉ Admin thấy)</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-12">
+                                    <div class="form-floating">
+                                        <input type="file" class="form-control border-0 bg-white bg-opacity-50 shadow-sm rounded-3" id="imageFile" name="imageFile" accept="image/*">
+                                        <label for="imageFile">Hình ảnh (Để trống nếu giữ nguyên)</label>
+                                    </div>
+                                    <div class="mt-2" th:if="${book.image != null}">
+                                        <img th:src="@{'/images/books/' + ${book.image}}" alt="Book Image" style="max-height: 100px; border-radius: 8px;" class="shadow-sm">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-warning bg-opacity-10 p-3 rounded-3 mb-4 d-flex align-items-start gap-3 border border-warning border-opacity-25">
+                                <i class="bi bi-exclamation-triangle-fill text-warning fs-5 mt-1"></i>
+                                <div class="small text-warning-emphasis"> Thay đổi thông tin sách sẽ ảnh hưởng đến việc hiển thị trên cửa hàng. Hãy kiểm tra kỹ trước khi hoàn tất.</div>
+                            </div>
+
+                            <div class="d-flex gap-3">
+                                <button type="submit" class="btn btn-primary btn-lg flex-grow-1 py-3 rounded-pill shadow-lg btn-hover-scale">
+                                    <i class="bi bi-check-lg me-2"></i>Lưu thay đổi
+                                </button>
+                                <a href="/books" class="btn btn-light btn-lg px-4 py-3 rounded-pill shadow-sm btn-hover-scale">
+                                    Hủy bỏ
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <th:block th:replace="~{layout::footer}"></th:block>
+</body>
+</html>

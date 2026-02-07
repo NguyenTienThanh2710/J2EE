@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <th:block th:replace="~{layout::head}"></th:block>
+    <title>Đăng ký - HUTECH Bookstore</title>
+    <style>
+        .auth-container {
+            min-height: calc(100vh - 160px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 0;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 550px;
+            background: white;
+            padding: 3rem;
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+        }
+        .auth-title {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <th:block th:replace="~{layout::header}"></th:block>
+    
+    <div class="auth-container animate-fade-in">
+        <div class="auth-card">
+            <h1 class="auth-title">Tạo tài khoản mới</h1>
+            <p class="text-muted text-center mb-5">Tham gia cộng đồng yêu sách tại HUTECH</p>
+
+            <form th:action="@{/register}" th:object="${user}" method="post">
+                <!-- Validation Errors -->
+                <div th:if="${errors}" class="alert alert-danger border-0 rounded-4 p-3 mb-4">
+                    <ul class="mb-0 small fw-medium">
+                        <li th:each="error : ${errors}" th:text="${error}"></li>
+                    </ul>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="form-floating text-muted">
+                            <input type="text" class="form-control border-2 rounded-4 py-3" id="username" th:field="*{username}" placeholder="Username" required autofocus>
+                            <label for="username">Tên đăng nhập</label>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="form-floating text-muted">
+                            <input type="email" class="form-control border-2 rounded-4 py-3" id="email" th:field="*{email}" placeholder="Email" required>
+                            <label for="email">Email liên hệ</label>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-floating mb-3 text-muted">
+                    <input type="password" class="form-control border-2 rounded-4 py-3" id="password" th:field="*{password}" placeholder="Password" required>
+                    <label for="password">Mật khẩu bảo mật</label>
+                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                </div>
+
+                <div class="form-floating mb-4 text-muted">
+                    <input type="tel" class="form-control border-2 rounded-4 py-3" id="phone" th:field="*{phone}" placeholder="Phone" required>
+                    <label for="phone">Số điện thoại</label>
+                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                    <div class="form-text mt-2 ps-1">Chúng tôi sẽ không chia sẻ thông tin của bạn.</div>
+                </div>
+
+                <div class="form-check mb-4 px-1">
+                    <input class="form-check-input border-2" type="checkbox" id="terms" required>
+                    <label class="form-check-label small text-muted" for="terms">
+                        Tôi đồng ý với <a href="#" class="text-primary text-decoration-none fw-semibold">Điều khoản dịch vụ</a> và <a href="#" class="text-primary text-decoration-none fw-semibold">Chính sách bảo mật</a>.
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100 py-3 rounded-4 shadow-lg mb-4">
+                    Tạo tài khoản ngay
+                </button>
+
+                <p class="text-center text-muted mb-0 small">
+                    Đã có tài khoản? 
+                    <a th:href="@{/login}" class="text-primary fw-bold text-decoration-none">Đăng nhập ngay</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <th:block th:replace="~{layout::footer}"></th:block>
+</body>
+</html>

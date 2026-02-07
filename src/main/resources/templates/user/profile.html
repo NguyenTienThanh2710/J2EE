@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="vi">
+<head>
+    <th:block th:replace="~{layout::head}"></th:block>
+    <title>Sách Diệu Kỳ - Hồ Sơ Của Tôi</title>
+</head>
+<body class="d-flex flex-column bg-light">
+    <!-- Header -->
+    <th:block th:replace="~{layout::header}"></th:block>
+
+    <!-- Main Content -->
+    <main class="flex-shrink-0 animate-fade-in">
+        <section class="py-5">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <!-- Sidebar: User Info -->
+                    <div class="col-lg-4 mb-4">
+                        <div class="glass-card border-0 shadow-sm rounded-4 overflow-hidden sticky-top" style="top: 100px; z-index: 10;">
+                            <div class="card-body text-center p-4 bg-primary bg-gradient text-white">
+                                <div class="mb-4">
+                                    <div class="rounded-circle bg-white text-primary d-inline-flex align-items-center justify-content-center shadow"
+                                         style="width: 120px; height: 120px; font-size: 48px; border: 4px solid rgba(255,255,255,0.8);">
+                                        <i class="bi bi-person-fill"></i>
+                                    </div>
+                                </div>
+                                <h4 class="fw-bold mb-1" th:text="${user?.username ?: 'Khách'}">Username</h4>
+                                <p class="mb-2 opacity-85 small" th:text="${user?.email ?: 'Chưa đăng nhập'}">email@example.com</p>
+                                <span class="badge bg-white text-primary text-uppercase fw-semibold px-3 py-2 shadow-sm"
+                                      th:text="${user?.provider ?: 'LOCAL'}">LOCAL</span>
+                            </div>
+
+                            <div class="list-group list-group-flush bg-transparent">
+                                <div class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 border-0 bg-transparent">
+                                    <span><i class="bi bi-telephone me-2 text-primary opacity-75"></i>Điện thoại</span>
+                                    <span class="fw-medium text-dark" th:text="${user?.phone ?: 'Chưa cập nhật'}">...</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 border-0 bg-transparent">
+                                    <span><i class="bi bi-shield-check me-2 text-primary opacity-75"></i>Vai trò</span>
+                                    <div th:if="${user?.roles != null and !user.roles.isEmpty()}">
+                                        <span th:each="role : ${user.roles}"
+                                              class="badge bg-info bg-opacity-10 text-info rounded-pill me-1 border border-info border-opacity-25"
+                                              th:text="${role.name}">USER</span>
+                                    </div>
+                                    <span th:if="${user?.roles == null or user.roles.isEmpty()}" class="text-muted">Chưa có</span>
+                                </div>
+                            </div>
+
+                            <div class="card-footer bg-light bg-opacity-50 border-0 text-center p-3">
+                                <a href="#" class="btn btn-sm btn-outline-primary rounded-pill shadow-sm">
+                                    <i class="bi bi-pencil me-1"></i> Chỉnh sửa hồ sơ
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main: Order History -->
+                    <div class="col-lg-8">
+                        <div class="glass-card border-0 shadow-sm rounded-4 overflow-hidden">
+                            <div class="card-header bg-white bg-opacity-50 border-0 py-4 px-4 d-flex align-items-center">
+                                <h4 class="mb-0 fw-bold text-primary flex-grow-1">
+                                    <i class="bi bi-clock-history me-2"></i>Lịch Sử Đặt Hàng
+                                </h4>
+                                <small class="text-muted" th:if="${user?.invoices != null}">
+                                    <span th:text="${#lists.size(user.invoices)}">0</span> đơn hàng
+                                </small>
+                            </div>
+
+                            <div class="card-body p-0">
+                                <div th:if="${user?.invoices == null or #lists.isEmpty(user.invoices)}"
+                                     class="text-center py-5">
+                                    <i class="bi bi-receipt display-1 text-secondary opacity-50 mb-3"></i>
+                                    <h5 class="text-muted mb-3">Bạn chưa có đơn hàng nào</h5>
+                                    <a href="/" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                                        <i class="bi bi-cart me-2"></i>Mua sắm ngay
+                                    </a>
+                                </div>
+
+                                <div th:if="${user?.invoices != null and !#lists.isEmpty(user.invoices)}"
+                                     class="table-responsive">
+                                    <table class="table table-modern table-hover align-middle mb-0">
+                                        <thead class="bg-light bg-opacity-50 small text-uppercase">
+                                        <tr>
+                                            <th class="px-4 py-3 border-0">Mã đơn</th>
+                                            <th class="py-3 border-0">Ngày đặt</th>
+                                            <th class="py-3 border-0">Tổng tiền</th>
+                                            <th class="py-3 border-0 text-end pe-4">Trạng thái</th>
+                                            <th class="py-3 border-0 text-end pe-4">Chi tiết</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        <tr th:each="invoice : ${user.invoices}">
+                                            <td class="px-4 fw-medium text-primary">
+                                                <span th:text="'#' + ${invoice.id}">#123</span>
+                                            </td>
+                                            <td>
+                                                <span th:text="${#dates.format(invoice.invoiceDate, 'dd/MM/yyyy HH:mm')}"
+                                                      th:unless="${invoice.invoiceDate == null}">01/01/2025</span>
+                                                <span th:if="${invoice.invoiceDate == null}" class="text-muted">—</span>
+                                            </td>
+                                            <td>
+                                                <span class="fw-bold text-dark"
+                                                      th:text="${#numbers.formatDecimal(invoice.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">100.000 đ</span>
+                                            </td>
+                                            <td class="text-end pe-4">
+                                                <span th:if="${invoice.status != null}"
+                                                      th:class="${'badge rounded-pill px-3 py-2 ' + 
+                                                      (invoice.status.name() == 'PENDING' ? 'bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25' : 
+                                                      (invoice.status.name() == 'PROCESSING' ? 'bg-info bg-opacity-10 text-info border border-info border-opacity-25' : 
+                                                      (invoice.status.name() == 'DELIVERING' ? 'bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25' : 
+                                                      (invoice.status.name() == 'DELIVERED' ? 'bg-success bg-opacity-10 text-success border border-success border-opacity-25' : 
+                                                      'bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25'))))}"
+                                                      th:text="${invoice.status.displayValue}">Status</span>
+                                                <span th:if="${invoice.status == null}" class="badge bg-secondary rounded-pill">Unknown</span>
+                                            </td>
+                                            <td class="text-end pe-4">
+                                                <a th:href="@{/invoices/{id}(id=${invoice.id})}" class="btn btn-light btn-sm rounded-circle shadow-sm" title="Xem chi tiết"><i class="bi bi-chevron-right text-primary"></i></a>
+                                            </td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <th:block th:replace="~{layout::footer}"></th:block>
+</body>
+</html>
